@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>地震與海嘯 · 互動教學</title>
+<meta name="description" content="中一地理互動教學：由板塊構造到地震、海嘯，一次過睇清楚。互動遊戲、模擬器同小測驗。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@300;400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0a0f; --bg2:#100e16; --panel:#17141f; --panel2:#1e1a28; --line:rgba(255,255,255,.09);
+  --ink:#f3eee8; --muted:#a49caf; --dim:#6f6880;
+  --magma:#ff5a2c; --magma2:#ffab3d; --ocean:#2fcadb; --ocean2:#1c8fa6; --gold:#ffd66b;
+  --disp:'Space Grotesk',sans-serif; --han:'Noto Sans HK',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--han);font-weight:400;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video,svg{display:block;max-width:100%}
+.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(20px,5vw,52px)}
+a{color:inherit}
+/* progress */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:200;background:linear-gradient(90deg,var(--magma),var(--gold),var(--ocean))}
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  height:60px;padding:0 clamp(18px,4vw,40px);background:rgba(11,10,15,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .brand{font-family:var(--disp);font-weight:700;letter-spacing:.02em;font-size:16px;display:flex;align-items:center;gap:9px}
+nav .brand b{color:var(--magma)}
+nav .links{display:flex;gap:22px;font-size:13.5px;font-weight:500}
+nav .links a{color:var(--muted);text-decoration:none;transition:color .25s;white-space:nowrap}
+nav .links a:hover,nav .links a.active{color:var(--ink)}
+.navtoggle{display:none;background:none;border:none;color:var(--ink);font-size:22px;cursor:pointer}
+@media(max-width:920px){nav .links{position:fixed;inset:60px 0 auto 0;flex-direction:column;gap:0;background:rgba(11,10,15,.97);border-bottom:1px solid var(--line);transform:translateY(-120%);transition:transform .35s;padding:8px 0}
+  nav .links.open{transform:none}.navtoggle{display:block}nav .links a{padding:12px 24px}}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden}
+.hero .bg{position:absolute;inset:0;z-index:0}
+.hero .bg video,.hero .bg img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.hero .bg::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(120% 90% at 70% 20%,rgba(255,90,44,.18),transparent 45%),
+  linear-gradient(180deg,rgba(11,10,15,.55),rgba(11,10,15,.35) 40%,rgba(11,10,15,.96))}
+.hero .in{position:relative;z-index:2;padding:120px 0 60px}
+.hero .eyebrow{font-family:var(--disp);font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--magma2);margin-bottom:20px}
+.hero h1{font-weight:900;font-size:clamp(38px,7vw,92px);line-height:1.04;letter-spacing:-.01em;
+  background:linear-gradient(120deg,#fff 20%,#ffd9c2 55%,var(--magma2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 8px 40px rgba(0,0,0,.4)}
+.hero p.sub{margin-top:22px;max-width:34ch;color:#e6dfea;font-size:clamp(15px,1.7vw,19px);font-weight:300}
+.hero .cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.btn{font-weight:700;font-size:15px;text-decoration:none;padding:14px 26px;border-radius:100px;display:inline-flex;align-items:center;gap:8px;transition:transform .3s,box-shadow .3s}
+.btn.solid{background:linear-gradient(120deg,var(--magma),var(--magma2));color:#fff;box-shadow:0 14px 34px -12px rgba(255,90,44,.6)}
+.btn.solid:hover{transform:translateY(-3px)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink)}.btn.ghost:hover{border-color:var(--ocean);color:var(--ocean)}
+.scrolldown{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;font-family:var(--disp);font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;animation:bob 2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
+
+/* section shell */
+section.sec{position:relative;padding:clamp(70px,11vh,140px) 0}
+.sec.alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.snum{font-family:var(--disp);font-weight:700;font-size:clamp(70px,14vw,190px);line-height:1;color:rgba(255,255,255,.045);position:absolute;top:clamp(24px,5vh,60px);left:clamp(14px,4vw,44px);z-index:0;pointer-events:none}
+.eyebrow2{font-family:var(--disp);font-size:12px;letter-spacing:.24em;text-transform:uppercase;font-weight:500;margin-bottom:14px}
+.eyebrow2.q{color:var(--magma2)}.eyebrow2.o{color:var(--ocean)}
+h2.sh{font-weight:900;font-size:clamp(28px,4.4vw,54px);line-height:1.12;letter-spacing:-.01em;position:relative;z-index:1}
+.lead{margin-top:16px;max-width:60ch;color:var(--muted);font-size:clamp(15px,1.5vw,17.5px);position:relative;z-index:1}
+.grid{display:grid;gap:20px;margin-top:38px;position:relative;z-index:1}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,30px);transition:transform .4s,border-color .4s}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.18)}
+.card h3{font-weight:700;font-size:19px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.card p{color:var(--muted);font-size:14.5px}
+.card .kb{font-family:var(--disp);font-weight:700;font-size:13px;padding:3px 10px;border-radius:100px;letter-spacing:.02em}
+.kb.q{background:rgba(255,90,44,.14);color:var(--magma2)}.kb.o{background:rgba(47,202,219,.14);color:var(--ocean)}
+strong{color:var(--ink);font-weight:700}.hl{color:var(--magma2);font-weight:700}.hlo{color:var(--ocean);font-weight:700}
+
+/* figure */
+figure{margin-top:34px;position:relative;z-index:1}
+figure .fw{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,34px);overflow:hidden}
+figure img{width:100%;border-radius:12px}
+figure figcaption{margin-top:14px;text-align:center;font-size:13px;color:var(--dim);letter-spacing:.02em}
+.diagram{width:100%;height:auto}
+
+/* steps */
+.steps{counter-reset:st;display:grid;gap:14px;margin-top:34px;position:relative;z-index:1}
+.step{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.step .n{counter-increment:st;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--disp);font-weight:700;font-size:18px;flex:0 0 auto}
+.step.q .n{background:linear-gradient(135deg,var(--magma),var(--magma2));color:#fff}
+.step.o .n{background:linear-gradient(135deg,var(--ocean2),var(--ocean));color:#04222a}
+.step .n::before{content:counter(st)}
+.step b{display:block;font-size:16.5px;margin-bottom:3px}
+.step span{color:var(--muted);font-size:14.5px}
+
+/* table */
+.tblwrap{margin-top:34px;overflow-x:auto;position:relative;z-index:1}
+table{width:100%;border-collapse:collapse;min-width:520px;background:var(--panel);border-radius:16px;overflow:hidden}
+th,td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px}
+thead th{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.05em;background:var(--panel2)}
+thead th:nth-child(2){color:var(--ocean)}thead th:nth-child(3){color:var(--magma2)}
+td:first-child{color:var(--muted);font-weight:500}tbody tr:last-child td{border-bottom:none}
+
+/* callout */
+.callout{margin-top:30px;display:flex;gap:16px;align-items:flex-start;background:linear-gradient(120deg,rgba(255,90,44,.1),rgba(255,171,61,.05));border:1px solid rgba(255,90,44,.3);border-radius:16px;padding:22px 24px;position:relative;z-index:1}
+.callout .ic{font-size:26px;flex:0 0 auto}
+.callout p{font-size:15px;color:#f0e6da}
+
+/* chain */
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px;align-items:center;position:relative;z-index:1}
+.chain .node{background:var(--panel);border:1px solid var(--line);border-radius:100px;padding:10px 18px;font-weight:500;font-size:14px;white-space:nowrap}
+.chain .node.q{border-color:rgba(255,90,44,.4);color:var(--magma2)}
+.chain .node.o{border-color:rgba(47,202,219,.4);color:var(--ocean)}
+.chain .ar{color:var(--dim);font-family:var(--disp)}
+
+/* case cards */
+.case{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .4s}
+.case:hover{transform:translateY(-4px)}
+.case .im{aspect-ratio:16/9;overflow:hidden;background:#0c0b10}.case .im img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.case .bd{padding:22px 24px}.case .yr{font-family:var(--disp);font-weight:700;color:var(--magma2);font-size:14px}
+.case h3{font-size:19px;margin:6px 0 10px;font-weight:700}.case p{color:var(--muted);font-size:14px}
+.case .stat{display:flex;gap:20px;margin-top:16px;flex-wrap:wrap}
+.case .stat div{font-size:12.5px;color:var(--dim)}.case .stat b{display:block;font-family:var(--disp);font-size:22px;color:var(--ink)}
+
+/* HK banner */
+.hk{position:relative;border-radius:22px;overflow:hidden;margin-top:12px}
+.hk img{width:100%;height:clamp(280px,44vh,440px);object-fit:cover;opacity:.55}
+.hk .ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,56px);background:linear-gradient(90deg,rgba(11,10,15,.85),rgba(11,10,15,.25))}
+.hk h2{font-weight:900;font-size:clamp(26px,4vw,46px)}.hk p{max-width:46ch;margin-top:14px;color:#e6dfea;font-size:15.5px}
+
+/* games */
+.gtabs{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap;position:relative;z-index:1}
+.gtab{font-weight:700;font-size:14.5px;padding:11px 20px;border-radius:100px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;transition:.25s}
+.gtab.on{background:linear-gradient(120deg,var(--magma),var(--magma2));color:#fff;border-color:transparent}
+.gpanel{display:none;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px);position:relative;z-index:1}
+.gpanel.on{display:block}
+.gpanel h3{font-weight:700;font-size:20px;margin-bottom:6px}.gpanel .gd{color:var(--muted);font-size:14px;margin-bottom:20px}
+#puzzle-area{position:relative;width:100%;max-width:700px;height:440px;margin:0 auto;background:radial-gradient(120% 120% at 50% 0,#1c2430,#0e1218);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.pscore{text-align:center;margin-top:16px;font-weight:700;font-size:16px;color:var(--ocean)}
+.simrow{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:18px}
+.simrow label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+.simrow input[type=range]{width:180px;accent-color:var(--magma)}
+#quake-canvas{width:100%;max-width:700px;height:180px;background:radial-gradient(120% 120% at 50% 0,#141824,#0c0e15);border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}
+#quake-info{text-align:center;margin-top:14px;font-weight:500;font-size:15px;min-height:24px}
+.escape{max-width:640px;margin:0 auto}
+#escape-text{font-size:16.5px;line-height:1.8;white-space:pre-line;min-height:80px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:22px}
+.echoice{display:block;width:100%;padding:14px 18px;margin:10px 0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px;text-align:left;color:var(--ink);font-family:var(--han);transition:.2s}
+.echoice:hover{border-color:var(--ocean);transform:translateX(4px)}
+.escore{text-align:center;margin-top:16px;font-weight:700;font-size:16px;color:var(--gold)}
+.gbtn{font-family:var(--han);font-weight:700;font-size:15px;padding:12px 24px;border-radius:100px;border:none;cursor:pointer;color:#fff;background:linear-gradient(120deg,var(--magma),var(--magma2))}
+.gbtn.o{background:linear-gradient(120deg,var(--ocean2),var(--ocean));color:#04222a}
+
+/* quiz */
+#quiz-container{margin-top:34px;position:relative;z-index:1}
+.quiz-q{font-weight:700;font-size:17px;margin-bottom:12px}
+.quiz-opt{display:block;width:100%;text-align:left;padding:13px 18px;margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px;color:var(--ink);font-family:var(--han);transition:.2s}
+.quiz-opt:hover:not([disabled]){border-color:var(--magma2)}
+.quiz-opt.sel{border-color:var(--magma2);background:rgba(255,90,44,.1)}
+.quiz-opt.correct{border-color:#39d98a;background:rgba(57,217,138,.14);color:#8ff0c0}
+.quiz-opt.wrong{border-color:#ff5d6c;background:rgba(255,93,108,.12);color:#ffb0b8}
+.quiz-score{text-align:center;font-family:var(--disp);font-weight:700;font-size:32px;margin-bottom:8px;color:var(--gold)}
+.quizblock{margin-bottom:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+
+/* footer */
+footer{padding:60px 0 70px;border-top:1px solid var(--line);text-align:center;color:var(--dim);font-size:13px;background:var(--bg2)}
+footer b{color:var(--muted)}
+
+/* reveal */
+.fade-in{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.fade-in.visible{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav>
+  <div class="brand">🌏 地震 <b>×</b> 海嘯</div>
+  <button class="navtoggle" id="navtoggle" aria-label="menu">☰</button>
+  <div class="links" id="navlinks">
+    <a href="#puzzle">地球拼圖</a><a href="#quake">地震成因</a><a href="#tsunami">海嘯成因</a>
+    <a href="#chain">完整連鎖</a><a href="#japan">日本</a><a href="#games">互動遊戲</a><a href="#quiz">小測驗</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="bg"><video autoplay muted loop playsinline poster="img/hero.jpg"><source src="vid/hero.mp4" type="video/mp4"></video></div>
+  <div class="wrap in">
+    <div class="eyebrow">中一地理 · 互動教學</div>
+    <h1>點解會有<br>地震同海嘯？</h1>
+    <p class="sub">由板塊構造，到地震、海嘯點樣一步步形成，再配合互動遊戲、模擬器同小測驗，一次過搞清楚。</p>
+    <div class="cta"><a class="btn solid" href="#puzzle">開始學習 ↓</a><a class="btn ghost" href="#games">跳去玩遊戲 🎮</a></div>
+  </div>
+  <div class="scrolldown">向下滾動 ↓</div>
+</header>
+
+<!-- 1 EARTH / PLATES -->
+<section class="sec" id="puzzle">
+  <div class="snum">01</div>
+  <div class="wrap">
+    <div class="fade-in"><div class="eyebrow2 q">地球的拼圖 · The Earth's Puzzle</div>
+    <h2 class="sh">🌏 地球內部結構</h2>
+    <p class="lead">地球由外到內分為四層：<span class="hl">地殼</span>（最薄，5–70km）、<span class="hl">地函</span>（2900km，半熔融狀態）、<span class="hl">外核</span>（液態鐵鎳）同<span class="hl">內核</span>（固態鐵鎳，5500°C）。</p></div>
+
+    <figure class="fade-in"><div class="fw">
+      <svg class="diagram" viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="地球內部結構剖面圖">
+        <defs>
+          <radialGradient id="core" cx="30%" cy="42%" r="72%">
+            <stop offset="0" stop-color="#fff6e6"/><stop offset="18%" stop-color="#ffd47a"/>
+            <stop offset="40%" stop-color="#ff8a3c"/><stop offset="66%" stop-color="#c94a1e"/>
+            <stop offset="86%" stop-color="#6b3a2e"/><stop offset="100%" stop-color="#3a3140"/>
+          </radialGradient>
+          <linearGradient id="lead" x1="0" x2="1"><stop offset="0" stop-color="#a49caf"/><stop offset="1" stop-color="#5c5570"/></linearGradient>
+        </defs>
+        <circle cx="300" cy="230" r="200" fill="url(#core)"/>
+        <circle cx="300" cy="230" r="200" fill="none" stroke="#2b2536" stroke-width="6"/>
+        <circle cx="300" cy="230" r="150" fill="none" stroke="rgba(255,255,255,.28)" stroke-dasharray="3 7"/>
+        <circle cx="300" cy="230" r="92" fill="none" stroke="rgba(255,255,255,.32)" stroke-dasharray="3 7"/>
+        <circle cx="300" cy="230" r="42" fill="none" stroke="rgba(255,255,255,.5)" stroke-dasharray="3 7"/>
+        <g font-family="Space Grotesk, sans-serif" fill="#f3eee8">
+          <line x1="470" y1="120" x2="560" y2="86" stroke="url(#lead)" stroke-width="2"/><circle cx="470" cy="120" r="4" fill="#ff8a3c"/>
+          <text x="568" y="82" font-size="19" font-weight="700">地殼 Crust</text><text x="568" y="104" font-size="13" fill="#a49caf">最薄，5–70km · 固態岩石</text>
+          <line x1="440" y1="205" x2="560" y2="186" stroke="url(#lead)" stroke-width="2"/><circle cx="440" cy="205" r="4" fill="#ffd47a"/>
+          <text x="568" y="182" font-size="19" font-weight="700">地函 Mantle</text><text x="568" y="204" font-size="13" fill="#a49caf">2900km · 半熔融，會對流</text>
+          <line x1="378" y1="270" x2="560" y2="286" stroke="url(#lead)" stroke-width="2"/><circle cx="378" cy="270" r="4" fill="#ff8a3c"/>
+          <text x="568" y="282" font-size="19" font-weight="700">外核 Outer core</text><text x="568" y="304" font-size="13" fill="#a49caf">液態鐵鎳 · 產生磁場</text>
+          <line x1="316" y1="245" x2="560" y2="386" stroke="url(#lead)" stroke-width="2"/><circle cx="316" cy="245" r="4" fill="#fff6e6"/>
+          <text x="568" y="382" font-size="19" font-weight="700">內核 Inner core</text><text x="568" y="404" font-size="13" fill="#a49caf">固態鐵鎳 · 5500°C</text>
+        </g>
+      </svg>
+      <figcaption>▲ 地球內部結構剖面圖 — 由固態地殼到 5500°C 的內核</figcaption>
+    </div></figure>
+
+    <div class="fade-in" style="margin-top:56px"><div class="eyebrow2 q">Plate Tectonics</div>
+    <h2 class="sh">🧩 板塊構造</h2>
+    <p class="lead">地球表面唔係一整塊，而係由十幾塊<span class="hl">板塊</span>拼成，好似拼圖一樣。板塊浮喺地函上面，因為地函對流而緩慢移動，每年大約 <span class="hl">2–10cm</span>，同指甲生長速度差唔多。</p></div>
+
+    <figure class="fade-in"><div class="fw">
+      <svg class="diagram" viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg" aria-label="三種板塊邊界">
+        <defs><linearGradient id="pa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4a3a"/><stop offset="1" stop-color="#3a2f26"/></linearGradient>
+        <linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a34"/><stop offset="1" stop-color="#4a2f24"/></linearGradient></defs>
+        <g transform="translate(0,0)">
+          <text x="150" y="30" text-anchor="middle" fill="#ff5a2c" font-family="Space Grotesk" font-weight="700" font-size="16">聚合型 Convergent</text>
+          <rect x="40" y="120" width="120" height="34" rx="4" fill="url(#pa)"/>
+          <path d="M160 120 L250 120 L235 175 L160 154 Z" fill="url(#pb)"/>
+          <path d="M110 105 l30 0 -8 -14 m8 14 -8 14" stroke="#ff5a2c" stroke-width="3" fill="none"/>
+          <path d="M215 105 l-30 0 8 -14 m-8 14 8 14" stroke="#ff5a2c" stroke-width="3" fill="none"/>
+          <text x="150" y="212" text-anchor="middle" fill="#a49caf" font-size="12">碰撞俯衝 → 大地震同海嘯</text>
+        </g>
+        <g transform="translate(300,0)">
+          <text x="150" y="30" text-anchor="middle" fill="#ffd66b" font-family="Space Grotesk" font-weight="700" font-size="16">分離型 Divergent</text>
+          <rect x="40" y="120" width="105" height="34" rx="4" fill="url(#pa)"/>
+          <rect x="185" y="120" width="105" height="34" rx="4" fill="url(#pa)"/>
+          <path d="M150 154 q15 30 15 55 M180 154 q-15 30 -15 55" stroke="#ff8a3c" stroke-width="3" fill="none"/>
+          <path d="M120 105 l-30 0 8 -14 m-8 14 8 14" stroke="#ffd66b" stroke-width="3" fill="none"/>
+          <path d="M210 105 l30 0 -8 -14 m8 14 -8 14" stroke="#ffd66b" stroke-width="3" fill="none"/>
+          <text x="150" y="212" text-anchor="middle" fill="#a49caf" font-size="12">拉開 → 岩漿上升成新地殼</text>
+        </g>
+        <g transform="translate(600,0)">
+          <text x="150" y="30" text-anchor="middle" fill="#2fcadb" font-family="Space Grotesk" font-weight="700" font-size="16">轉換型 Transform</text>
+          <rect x="40" y="120" width="115" height="34" rx="4" fill="url(#pa)"/>
+          <rect x="150" y="120" width="115" height="34" rx="4" fill="url(#pb)"/>
+          <line x1="152" y1="112" x2="152" y2="162" stroke="#2fcadb" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M90 108 l40 0 -10 -6 m10 6 -10 6" stroke="#2fcadb" stroke-width="3" fill="none"/>
+          <path d="M215 166 l-40 0 10 -6 m-10 6 10 6" stroke="#2fcadb" stroke-width="3" fill="none"/>
+          <text x="150" y="212" text-anchor="middle" fill="#a49caf" font-size="12">水平擦過（如聖安德烈亞斯斷層）</text>
+        </g>
+      </svg>
+      <figcaption>▲ 三種板塊邊界類型示意圖</figcaption>
+    </div></figure>
+
+    <div class="grid g3">
+      <div class="card fade-in"><h3><span class="kb q">聚合型</span></h3><p>兩個板塊互相碰撞，一個沉入另一個下方（俯衝帶）。<strong>最容易產生大地震同海嘯。</strong></p></div>
+      <div class="card fade-in"><h3><span class="kb q">分離型</span></h3><p>兩個板塊拉開，岩漿從裂縫上升形成新地殼。<strong>大西洋中脊</strong>就係例子。</p></div>
+      <div class="card fade-in"><h3><span class="kb o">轉換型</span></h3><p>兩個板塊水平擦過。美國加州<strong>聖安德烈亞斯斷層</strong>就係呢種。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 EARTHQUAKE -->
+<section class="sec alt" id="quake">
+  <div class="snum">02</div>
+  <div class="wrap">
+    <div class="fade-in"><div class="eyebrow2 q">How earthquakes form</div>
+    <h2 class="sh">💥 地震點樣形成？</h2>
+    <p class="lead">地震嘅本質，係板塊之間累積嘅能量突然釋放。分四步：</p></div>
+    <div class="steps">
+      <div class="step q fade-in"><div class="n"></div><div><b>卡住</b><span>兩個板塊因為摩擦力互相咬住，暫時唔郁得。</span></div></div>
+      <div class="step q fade-in"><div class="n"></div><div><b>壓力累積</b><span>地殼彎曲，應力不斷增加，好似拉緊一條橡筋咁。</span></div></div>
+      <div class="step q fade-in"><div class="n"></div><div><b>斷裂</b><span>超出岩石承受極限 → 突然斷裂 → 能量瞬間釋放。</span></div></div>
+      <div class="step q fade-in"><div class="n"></div><div><b>震波擴散</b><span>能量以地震波形式向四周傳播，造成地面搖晃。</span></div></div>
+    </div>
+
+    <div class="fade-in" style="margin-top:52px"><div class="eyebrow2 q">Hypocenter vs Epicenter</div>
+    <h2 class="sh">📡 震源 vs 震央</h2>
+    <p class="lead"><span class="hl">震源</span>係地下發生斷裂嘅位置；正上方地面嗰點就叫<span class="hl">震央</span>。<strong>震源越淺，地面破壞越大。</strong></p></div>
+    <figure class="fade-in"><div class="fw">
+      <svg class="diagram" viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg" aria-label="震源與震央">
+        <defs><linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2233"/><stop offset="1" stop-color="#15111c"/></linearGradient></defs>
+        <rect x="0" y="90" width="900" height="250" fill="url(#ground)"/>
+        <line x1="0" y1="90" x2="900" y2="90" stroke="#6b6280" stroke-width="2"/>
+        <text x="20" y="80" fill="#a49caf" font-size="13" font-family="Noto Sans HK">地面 Surface</text>
+        <path d="M120 90 L520 260" stroke="#ff5a2c" stroke-width="4" stroke-dasharray="2 6"/>
+        <g>
+          <circle cx="450" cy="90" r="9" fill="#fff" stroke="#ff5a2c" stroke-width="3"/>
+          <text x="450" y="60" text-anchor="middle" fill="#ff8a3c" font-family="Space Grotesk" font-weight="700" font-size="17">震央 Epicenter</text>
+          <text x="450" y="42" text-anchor="middle" fill="#a49caf" font-size="12">地面正上方</text>
+        </g>
+        <g>
+          <path d="M450 90 v150" stroke="#ffd66b" stroke-width="2" stroke-dasharray="5 5"/>
+          <text x="462" y="170" fill="#ffd66b" font-size="12">震源深度</text>
+          <path d="M450 240 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0" fill="#ff5a2c"/>
+          <path d="M450 240 l0 -22 M450 240 l0 22 M450 240 l-22 0 M450 240 l22 0 M450 240 l-16 -16 M450 240 l16 16 M450 240 l-16 16 M450 240 l16 -16" stroke="#fff" stroke-width="2"/>
+          <text x="450" y="288" text-anchor="middle" fill="#ff8a3c" font-family="Space Grotesk" font-weight="700" font-size="17">震源 Hypocenter</text>
+          <text x="450" y="308" text-anchor="middle" fill="#a49caf" font-size="12">實際斷裂發生嘅地方</text>
+        </g>
+        <g fill="none" stroke="#ff8a3c" stroke-width="2" opacity=".6">
+          <path d="M450 240 m-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0"/>
+          <path d="M450 240 m-70 0 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0" opacity=".4"/>
+          <path d="M450 240 m-100 0 a100 100 0 1 0 200 0 a100 100 0 1 0 -200 0" opacity=".25"/>
+        </g>
+      </svg>
+      <figcaption>▲ 地震形成過程：卡住 → 壓力 → 斷裂 → 震波；震源越淺，破壞越大</figcaption>
+    </div></figure>
+  </div>
+</section>
+
+<!-- 3 TSUNAMI -->
+<section class="sec" id="tsunami">
+  <div class="snum">03</div>
+  <div class="wrap">
+    <div class="fade-in"><div class="eyebrow2 o">How tsunamis form</div>
+    <h2 class="sh">🌊 海嘯點樣形成？</h2>
+    <p class="lead">海嘯唔係普通大浪，而係由海底地震「推」起成條水柱，再高速擴散嘅巨大能量。分五步：</p></div>
+    <div class="steps">
+      <div class="step o fade-in"><div class="n"></div><div><b>海底大地震</b><span>通常震級 <strong>&gt; 7.0</strong>，發生喺海底。</span></div></div>
+      <div class="step o fade-in"><div class="n"></div><div><b>水柱被推起</b><span>海底地殼猛烈上下移動，將成條水柱瞬間推起。</span></div></div>
+      <div class="step o fade-in"><div class="n"></div><div><b>海浪擴散</b><span>以時速高達 <strong>800km/h</strong>（同噴射機一樣快！）向四方擴散。</span></div></div>
+      <div class="step o fade-in"><div class="n"></div><div><b>淺水區變高</b><span>波速減慢，但波高急升，由 0.5m 一路升到超過 <strong>30m</strong>。</span></div></div>
+      <div class="step o fade-in"><div class="n"></div><div><b>衝擊海岸</b><span>巨牆般嘅海水衝擊海岸，摧毀一切。</span></div></div>
+    </div>
+
+    <figure class="fade-in"><div class="fw">
+      <svg class="diagram" viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" aria-label="海嘯波浪變化">
+        <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c8fa6" stop-opacity=".5"/><stop offset="1" stop-color="#0e3b47"/></linearGradient></defs>
+        <path d="M0 250 L620 250 L900 120 L900 280 L0 280 Z" fill="#241d2b"/>
+        <path d="M0 250 L620 250 L900 120" stroke="#6b6280" stroke-width="2" fill="none"/>
+        <text x="30" y="240" fill="#a49caf" font-size="12">深海（快而矮）</text>
+        <text x="700" y="150" fill="#a49caf" font-size="12">淺海（慢而高）</text>
+        <path d="M40 130 q30 -14 60 0 t60 0 t60 0 t60 0 M340 128 q35 -30 70 0 M430 120 q40 -60 80 0 M530 105 q45 -95 90 0" fill="none" stroke="#2fcadb" stroke-width="4"/>
+        <rect x="30" y="130" width="590" height="120" fill="url(#sea)" opacity=".35"/>
+        <path d="M40 90 l40 0 -10 -6 m10 6 -10 6" stroke="#2fcadb" stroke-width="3" fill="none"/>
+        <text x="90" y="86" fill="#2fcadb" font-size="12" font-family="Space Grotesk">傳播方向 →</text>
+        <text x="560" y="40" fill="#2fcadb" font-family="Space Grotesk" font-weight="700" font-size="16">0.5m → 30m+</text>
+      </svg>
+      <figcaption>▲ 海嘯波浪變化：深海（快而矮）→ 淺海（慢而高）</figcaption>
+    </div></figure>
+
+    <div class="fade-in" style="margin-top:20px"><div class="eyebrow2 o">Wind wave vs Tsunami</div><h2 class="sh">🌊 風浪 vs 海嘯</h2></div>
+    <div class="tblwrap fade-in">
+      <table>
+        <thead><tr><th>特性</th><th>風浪</th><th>海嘯</th></tr></thead>
+        <tbody>
+          <tr><td>成因</td><td>風吹海面</td><td>海底地震</td></tr>
+          <tr><td>波長</td><td>約 100m</td><td>約 <strong>200km</strong>！</td></tr>
+          <tr><td>速度</td><td>~50 km/h</td><td>~<strong>800 km/h</strong></td></tr>
+          <tr><td>週期</td><td>5–20 秒</td><td>10 分鐘 – 2 小時</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 4 CHAIN -->
+<section class="sec alt" id="chain">
+  <div class="snum">04</div>
+  <div class="wrap">
+    <div class="fade-in"><div class="eyebrow2 q">The full chain</div>
+    <h2 class="sh">🔗 完整連鎖：地震 → 海嘯</h2>
+    <p class="lead">成個連鎖反應係咁樣一步扣一步：</p></div>
+    <div class="chain fade-in">
+      <span class="node q">板塊碰撞</span><span class="ar">→</span><span class="node q">卡住</span><span class="ar">→</span>
+      <span class="node q">壓力累積</span><span class="ar">→</span><span class="node q">斷裂（地震）</span><span class="ar">→</span>
+      <span class="node o">海底地殼移動</span><span class="ar">→</span><span class="node o">海水被推起</span><span class="ar">→</span>
+      <span class="node o">海嘯形成</span><span class="ar">→</span><span class="node o">深海高速傳播</span><span class="ar">→</span>
+      <span class="node o">淺水變巨浪</span><span class="ar">→</span><span class="node o">上岸破壞</span>
+    </div>
+    <div class="callout fade-in"><div class="ic">💡</div><p><strong>唔係每個地震都會產生海嘯！</strong> 只有喺海底發生、震級 <strong>&gt; 7.0</strong>、同埋有明顯垂直位移嘅地震，先會引發海嘯。</p></div>
+  </div>
+</section>
+
+<!-- 5 JAPAN + CASES -->
+<section class="sec" id="japan">
+  <div class="snum">05</div>
+  <div class="wrap">
+    <div class="fade-in"><div class="eyebrow2 q">Why Japan</div>
+    <h2 class="sh">🗾 點解日本成日地震？</h2>
+    <p class="lead">日本群島位於<span class="hl">太平洋板塊</span>、<span class="hl">菲律賓海板塊</span>、<span class="hl">歐亞板塊</span>同<span class="hl">北美板塊</span>四個板塊嘅交界處。太平洋板塊以每年約 <strong>8cm</strong> 速度向西俯衝入歐亞板塊下方，就係咁樣，全球大約 <strong>20%</strong> 嘅大地震都喺呢一帶發生。</p></div>
+    <figure class="fade-in"><div class="fw" style="padding:0"><img src="img/japan.jpg" alt="日本群島位於四個板塊交界處" style="border-radius:20px"></div><figcaption>▲ 日本群島位於四個板塊交界處</figcaption></figure>
+
+    <div class="fade-in" style="margin-top:52px"><div class="eyebrow2 q">Real cases</div><h2 class="sh">📚 真實案例</h2></div>
+    <div class="grid g2">
+      <div class="case fade-in"><div class="im"><img src="img/case2011.jpg" alt="2011 東日本大地震"></div>
+        <div class="bd"><div class="yr">2011 · 東日本大地震（311）</div><h3>太平洋板塊俯衝帶斷裂</h3>
+          <p>俯衝帶突然斷裂，引發超過 40m 高嘅海嘯，重創日本東北沿岸。</p>
+          <div class="stat"><div><b>M9.0</b>震級</div><div><b>40m+</b>海嘯</div><div><b>15,000+</b>罹難</div></div></div></div>
+      <div class="case fade-in"><div class="im"><img src="img/case2004.jpg" alt="2004 南亞海嘯"></div>
+        <div class="bd"><div class="yr">2004 · 南亞海嘯（Boxing Day）</div><h3>印度–澳洲板塊 vs 歐亞板塊</h3>
+          <p>海嘯波及 14 個國家，係近代死傷最慘重嘅海嘯之一。</p>
+          <div class="stat"><div><b>M9.1</b>震級</div><div><b>14</b>個國家</div><div><b>230,000+</b>罹難</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HK -->
+<section class="sec alt" id="hk">
+  <div class="wrap">
+    <div class="hk fade-in">
+      <img src="img/hongkong.jpg" alt="香港">
+      <div class="ov"><div class="eyebrow2 o">Hong Kong</div><h2>❓ 香港會唔會地震？</h2>
+        <p>香港唔喺板塊邊界上，屬於板塊內部相對穩定嘅地區，所以<strong>好少發生破壞性大地震</strong>。但偶爾都會感受到鄰近地區（如台灣、華南）傳來嘅輕微震動。了解成因，就唔使驚。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section class="sec" id="games">
+  <div class="snum">06</div>
+  <div class="wrap">
+    <div class="fade-in"><div class="eyebrow2 q">Play & learn</div>
+    <h2 class="sh">🎮 互動遊戲區</h2>
+    <p class="lead">學完理論，一齊嚟玩三個遊戲，測試下你嘅理解！</p></div>
+    <div class="gtabs fade-in">
+      <button class="gtab on" data-g="g1">🧩 板塊拼圖</button>
+      <button class="gtab" data-g="g2">💥 地震模擬器</button>
+      <button class="gtab" data-g="g3">🏃 海嘯逃生王</button>
+    </div>
+
+    <div class="gpanel on" id="g1">
+      <h3>🧩 遊戲一：板塊拼圖挑戰</h3>
+      <p class="gd">將下方 7 塊板塊，拖去地圖上正確嘅位置（提示框有名）。全部放啱就贏！</p>
+      <div id="puzzle-area"></div>
+      <div class="pscore" id="puzzle-score">已放置：0 / 7</div>
+    </div>
+    <div class="gpanel" id="g2">
+      <h3>💥 遊戲二：地震模擬器</h3>
+      <p class="gd">調較摩擦力同板塊速度，睇下壓力點樣累積、爆發，再擴散地震波。</p>
+      <div class="simrow">
+        <div><label>摩擦力 <span id="friction-val">5</span></label><input type="range" id="friction" min="1" max="10" value="5"></div>
+        <div><label>板塊速度 <span id="speed-val">3</span></label><input type="range" id="speed" min="1" max="6" value="3"></div>
+        <div style="align-self:flex-end"><button class="gbtn" id="sim-start">▶ 開始模擬</button></div>
+      </div>
+      <canvas id="quake-canvas" width="700" height="180"></canvas>
+      <div id="quake-info">準備好就按「開始模擬」！</div>
+    </div>
+    <div class="gpanel" id="g3">
+      <h3>🏃 遊戲三：海嘯逃生王</h3>
+      <p class="gd">面對海嘯，你嘅每個決定都關乎生死。揀啱選擇，成為逃生專家！</p>
+      <div class="escape">
+        <div id="escape-text"></div><div id="escape-choices"></div>
+        <div class="escore" id="escape-score">🏆 生存分數：0</div>
+        <div style="text-align:center;margin-top:14px"><button class="gbtn o" id="escape-reset">🔄 重新開始</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="sec alt" id="quiz">
+  <div class="snum">07</div>
+  <div class="wrap">
+    <div class="fade-in"><div class="eyebrow2 o">Check yourself</div>
+    <h2 class="sh">📝 知識小測驗</h2>
+    <p class="lead">5 條問題，睇下你掌握咗幾多。揀好答案再撳「提交」。</p></div>
+    <div id="quiz-container"></div>
+  </div>
+</section>
+
+<footer>
+  <p><b>地震與海嘯 · 互動教學</b> · 中一地理</p>
+  <p style="margin-top:8px">板塊構造 · 地震成因 · 海嘯成因 · 完整連鎖 · 互動遊戲 · 知識測驗</p>
+</footer>
+
+<script>
+/* nav toggle + progress + reveal + active link */
+const toggle=document.getElementById('navtoggle'),links=document.getElementById('navlinks');
+toggle.addEventListener('click',()=>links.classList.toggle('open'));
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>links.classList.remove('open')));
+addEventListener('scroll',()=>{const s=scrollY,h=document.documentElement.scrollHeight-innerHeight;document.getElementById('progress').style.width=(s/h*100)+'%';});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.fade-in').forEach(el=>io.observe(el));
+const secs=[...document.querySelectorAll('section[id]')],nlinks=[...document.querySelectorAll('nav .links a')];
+addEventListener('scroll',()=>{let cur='';secs.forEach(s=>{if(scrollY>=s.offsetTop-120)cur=s.id;});nlinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));});
+/* force-play hero video */
+addEventListener('load',()=>{const v=document.querySelector('.hero video');if(v){v.muted=true;v.play().catch(()=>{});}});
+
+/* game tabs */
+document.querySelectorAll('.gtab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.gtab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  document.querySelectorAll('.gpanel').forEach(p=>p.classList.remove('on'));document.getElementById(t.dataset.g).classList.add('on');
+}));
+
+/* ===== GAME 1: Plate Puzzle ===== */
+(function(){
+  const plates=['太平洋板塊','歐亞板塊','北美板塊','南美板塊','非洲板塊','印度-澳洲板塊','南極板塊'];
+  let placed=0;const area=document.getElementById('puzzle-area'),scoreEl=document.getElementById('puzzle-score');if(!area)return;
+  const targets=[{x:90,y:150,w:150,h:74,label:'歐亞板塊',id:1},{x:470,y:110,w:140,h:66,label:'太平洋板塊',id:0},{x:70,y:250,w:120,h:60,label:'非洲板塊',id:4},{x:210,y:70,w:140,h:66,label:'北美板塊',id:2},{x:220,y:320,w:120,h:74,label:'南美板塊',id:3},{x:410,y:280,w:140,h:66,label:'印度-澳洲板塊',id:5},{x:300,y:360,w:150,h:52,label:'南極板塊',id:6}];
+  const used=[];
+  targets.forEach(t=>{const d=document.createElement('div');d.style.cssText=`position:absolute;left:${t.x}px;top:${t.y}px;width:${t.w}px;height:${t.h}px;border:2px dashed #4a5568;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#7a8599;text-align:center;background:rgba(255,255,255,.02)`;d.textContent=t.label+'?';d.dataset.target=t.id;d.classList.add('tz');area.appendChild(d);});
+  plates.forEach((name,i)=>{const d=document.createElement('div');d.style.cssText=`position:absolute;left:${16+(i%4)*168}px;top:${i>3?400:360}px;padding:8px 13px;background:linear-gradient(120deg,#ff5a2c,#ffab3d);color:#fff;border-radius:8px;cursor:grab;font-size:12.5px;font-weight:700;z-index:10;user-select:none;box-shadow:0 6px 16px -6px rgba(255,90,44,.5)`;d.textContent=name;d.draggable=true;d.dataset.plate=i;d.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',i));area.appendChild(d);});
+  area.addEventListener('dragover',e=>e.preventDefault());
+  area.addEventListener('drop',e=>{e.preventDefault();const pid=parseInt(e.dataTransfer.getData('text/plain'));if(used.includes(pid))return;const tel=e.target.closest('.tz');if(!tel)return;if(parseInt(tel.dataset.target)===pid){used.push(pid);placed++;tel.style.borderColor='#39d98a';tel.style.background='rgba(57,217,138,.14)';tel.style.color='#8ff0c0';tel.textContent='✅ '+plates[pid];scoreEl.textContent='已放置：'+placed+' / 7';area.querySelectorAll('[draggable]').forEach(dd=>{if(parseInt(dd.dataset.plate)===pid)dd.style.display='none';});if(placed===7)scoreEl.textContent='🎉 全部正確！你做齊咗！';}});
+})();
+
+/* ===== GAME 2: Earthquake Simulator ===== */
+(function(){
+  const canvas=document.getElementById('quake-canvas');if(!canvas)return;const ctx=canvas.getContext('2d');
+  let state='idle',pressure=0,offset=0,waveR=0,shakeX=0,friction=5,speed=3;
+  document.getElementById('friction').addEventListener('input',function(){friction=+this.value;document.getElementById('friction-val').textContent=this.value;});
+  document.getElementById('speed').addEventListener('input',function(){speed=+this.value;document.getElementById('speed-val').textContent=this.value;});
+  document.getElementById('sim-start').addEventListener('click',()=>{if(state==='idle'){state='building';pressure=0;offset=0;waveR=0;shakeX=0;}});
+  function draw(){ctx.clearRect(0,0,700,180);
+    ctx.fillStyle='#8B7355';ctx.fillRect(50+offset+shakeX,100,250,30);ctx.strokeStyle='#5a4a3a';ctx.lineWidth=2;ctx.strokeRect(50+offset+shakeX,100,250,30);
+    ctx.fillStyle='#A0522D';ctx.fillRect(320+offset+shakeX,100,250,30);ctx.strokeStyle='#6a3a2a';ctx.strokeRect(320+offset+shakeX,100,250,30);
+    ctx.fillStyle='#fff';ctx.font='12px Noto Sans HK';ctx.fillText('板塊A',60+offset+shakeX,120);ctx.fillText('板塊B',330+offset+shakeX,120);
+    if(state==='building'){ctx.fillStyle='rgba(255,60,20,'+(pressure/100)+')';ctx.fillRect(288,68,44,94);}
+    if(state==='rupture'){ctx.strokeStyle='rgba(255,140,60,'+(1-waveR/300)+')';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(310,115,waveR+i*20,0,6.283);ctx.stroke();}}
+    const info=document.getElementById('quake-info');
+    if(state==='idle')info.textContent='準備好就按「開始模擬」！';
+    else if(state==='building')info.textContent='壓力累積中：'+Math.round(pressure)+'%';
+    else if(state==='rupture')info.textContent='💥 斷裂！能量釋放！震級約 M'+(friction/2+speed/2).toFixed(1)+'！';
+  }
+  function loop(){if(state==='building'){pressure+=0.3*(friction/5)*(speed/3);offset-=0.1*speed;if(pressure>=100){state='rupture';waveR=0;}}else if(state==='rupture'){waveR+=5;shakeX=Math.random()*8-4;if(waveR>300){state='idle';pressure=0;offset=0;shakeX=0;}}draw();requestAnimationFrame(loop);}loop();
+})();
+
+/* ===== GAME 3: Tsunami Escape ===== */
+(function(){
+  let survivalScore=0,step=0;const sceneEl=document.getElementById('escape-text'),choicesEl=document.getElementById('escape-choices'),scoreEl=document.getElementById('escape-score');
+  const scenarios=[
+    {text:'🏖️ 你喺海邊度假。突然，地面開始猛烈搖晃，持續超過 30 秒！你要點做？',choices:[{text:'🏃 立即向高處逃跑！',outcome:'✅ 正確！強烈地震係海嘯嘅自然警報。你跑到高地，避開咗海嘯。 +30 分',score:30},{text:'📱 影相放上 IG 先',outcome:'❌ 太遲了！海嘯喺 5 分鐘後到達，你被巨浪捲走。',score:0},{text:'🏨 返酒店房執行李',outcome:'❌ 浪費咗寶貴時間！海嘯不等人，你被困喺建築物入面。',score:0}]},
+    {text:'🌊 你逃到高地，見到海水突然急速退卻，露出平時見唔到嘅海底。你要點做？',choices:[{text:'🏃 繼續向更高處跑！',outcome:'✅ 正確！海水急速退卻係海嘯即將到達嘅經典先兆。 +30 分',score:30},{text:'🐟 落去執魚！',outcome:'❌ 呢個係海嘯前嘅典型現象！你被隨後嘅巨浪吞沒。',score:0},{text:'📸 影相留念',outcome:'❌ 危險！海水退卻後幾分鐘內第一波就會到達。',score:0}]},
+    {text:'⚠️ 第一波海嘯過後，水位稍為退卻。你要點做？',choices:[{text:'⛰️ 留喺高地，等待官方確認安全',outcome:'✅ 正確！海嘯通常有多波，第一波未必係最大。 +40 分',score:40},{text:'🏖️ 落返海灘，應該冇事了',outcome:'❌ 危險！後續波可能更大，2004 南亞海嘯第二波比第一波仲高。',score:0},{text:'🏊 落水游水',outcome:'❌ 太危險！海流極強，而且可能有碎屑。',score:0}]}
+  ];
+  function show(){if(step>=scenarios.length){const m=survivalScore>=80?'🏆 你係海嘯逃生專家！':survivalScore>=40?'👍 表現唔錯！仲有進步空間':'📚 多啲學習海嘯知識會幫到你！';sceneEl.textContent='🎉 遊戲完成！\n\n'+m+'\n\n總分：'+survivalScore;choicesEl.innerHTML='';return;}
+    const s=scenarios[step];sceneEl.textContent=s.text;choicesEl.innerHTML='';s.choices.forEach(c=>{const b=document.createElement('button');b.className='echoice';b.textContent=c.text;b.addEventListener('click',()=>{sceneEl.textContent=c.outcome;choicesEl.innerHTML='';survivalScore+=c.score;scoreEl.textContent='🏆 生存分數：'+survivalScore;step++;setTimeout(show,2100);});choicesEl.appendChild(b);});}
+  show();document.getElementById('escape-reset').addEventListener('click',()=>{step=0;survivalScore=0;scoreEl.textContent='🏆 生存分數：0';show();});
+})();
+
+/* ===== QUIZ ===== */
+(function(){
+  const quiz=[
+    {q:'地球內部結構由外向內正確順序係？',opts:['地殼 → 地函 → 外核 → 內核','地函 → 地殼 → 外核 → 內核','地殼 → 外核 → 地函 → 內核','內核 → 外核 → 地函 → 地殼'],ans:0},
+    {q:'海嘯喺深海嘅傳播速度大約係？',opts:['50 km/h','200 km/h','500 km/h','800 km/h'],ans:3},
+    {q:'以下邊項係海嘯即將到達嘅先兆？',opts:['海水急速退卻','海面大浪','暴雨','天色變暗'],ans:0},
+    {q:'日本成日地震嘅主要原因係？',opts:['位於火山帶','位於多個板塊交界處','島國地理','人口密集'],ans:1},
+    {q:'邊一個案例係由海底地震引發嘅大型海嘯？',opts:['2008 汶川地震','2011 東日本大地震','1976 唐山地震','1999 台灣 921 地震'],ans:1}
+  ];
+  let userAns=[],submitted=false,score=0;const c=document.getElementById('quiz-container');
+  function render(){let h='';if(submitted){const m=score===5?'🌟 滿分！你已經係地震海嘯小專家！':score>=3?'👍 表現唔錯！繼續加油！':'📚 多啲溫習，你一定會進步！';h+='<div class="quizblock" style="text-align:center"><div class="quiz-score">得分：'+score+' / 5</div><p style="color:#a49caf">'+m+'</p><button class="gbtn o" style="margin-top:14px" onclick="window.quizRetry()">🔄 重新作答</button></div>';}
+    quiz.forEach((q,i)=>{h+='<div class="quizblock"><div class="quiz-q">'+(i+1)+'. '+q.q+'</div>';q.opts.forEach((o,j)=>{let cls='';if(submitted){if(j===q.ans)cls='correct';else if(userAns[i]===j)cls='wrong';}else if(userAns[i]===j)cls='sel';h+='<button class="quiz-opt '+cls+'" '+(submitted?'disabled':'')+' onclick="window.quizSelect('+i+','+j+')">'+o+'</button>';});h+='</div>';});
+    if(!submitted)h+='<div style="text-align:center"><button class="gbtn" onclick="window.quizSubmit()">📝 提交答案</button></div>';c.innerHTML=h;}
+  window.quizSelect=(i,j)=>{if(!submitted){userAns[i]=j;render();}};
+  window.quizSubmit=()=>{submitted=true;score=0;quiz.forEach((q,i)=>{if(userAns[i]===q.ans)score++;});render();c.scrollIntoView({behavior:'smooth',block:'start'});};
+  window.quizRetry=()=>{userAns=[];submitted=false;score=0;render();};
+  render();
+})();
+</script>
+</body>
+</html>
